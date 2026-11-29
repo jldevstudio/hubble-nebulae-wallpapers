@@ -6,7 +6,7 @@ The MSIX edition is a Windows desktop app. Choose **Download / Sync** to fetch n
 
 Blurred edges shows the whole photo and fills the spare space with a softened copy. The canvas uses the primary display resolution. Reapply the slideshow after changing that resolution.
 
-This edition stores its own downloads in the package's LocalState folder and uses neither the GitHub release's scheduled task nor its PowerShell installer. If switching from the EXE edition, uninstall that edition to stop its scheduled task. When uninstalling the MSIX edition, choose a different background in Windows Personalization if the slideshow still points to its former image folder.
+The app stores its downloads in the package's LocalState folder. To switch from the legacy GitHub installer, uninstall the old edition to stop its scheduled task. When uninstalling the Store edition, choose a different background in Windows Personalization if the slideshow still points to its former image folder.
 
 ## Build a preview
 
@@ -31,4 +31,4 @@ Store listing short description:
 
 > Set your Windows wallpaper to a rotating collection of nebula images from NASA Science’s Hubble gallery. Download once to rotate offline, and sync for new images whenever the app is running.
 
-Microsoft signs the MSIX package if it passes Store certification. The public EXE/ZIP release is maintained separately.
+Microsoft signs the MSIX package if it passes Store certification.
