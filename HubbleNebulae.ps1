@@ -118,16 +118,20 @@ switch ($Action) {
     'Enable' { Enable-Slideshow }
     'Install' {
         Sync-Gallery
-        $engine = Join-Path $PSHOME 'powershell.exe'
         $runtime = Join-Path $DataDirectory 'App'
         $null = New-Item -ItemType Directory -Path $runtime -Force
-        if ([IO.Path]::GetFullPath($runtime) -ne $PSScriptRoot) {
-            Copy-Item -LiteralPath $PSCommandPath, (Join-Path $PSScriptRoot 'WindowsSlideshow.cs'), (Join-Path $PSScriptRoot 'WallpaperCanvas.cs') -Destination $runtime -Force
+        $launcher = Join-Path $runtime 'GallerySync.exe'
+        $pendingLauncher = Join-Path $runtime ('GallerySync-' + [guid]::NewGuid().ToString('N') + '.exe')
+        try {
+            Add-Type -Path (Join-Path $PSScriptRoot 'GallerySync.cs') -OutputAssembly $pendingLauncher -OutputType WindowsApplication
+            Move-Item -LiteralPath $pendingLauncher -Destination $launcher -Force
+            if ([IO.Path]::GetFullPath($runtime) -ne $PSScriptRoot) {
+                Copy-Item -LiteralPath $PSCommandPath, (Join-Path $PSScriptRoot 'WindowsSlideshow.cs'), (Join-Path $PSScriptRoot 'WallpaperCanvas.cs'), (Join-Path $PSScriptRoot 'GallerySync.cs') -Destination $runtime -Force
+            }
+        } finally {
+            if (Test-Path -LiteralPath $pendingLauncher) { Remove-Item -LiteralPath $pendingLauncher }
         }
-        $script = Join-Path $runtime 'HubbleNebulae.ps1'
-        $taskAction = New-ScheduledTaskAction -Execute $engine -Argument (
-            '-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -WindowStyle Hidden -File "{0}" -Action Sync -DataDirectory "{1}"' -f $script, $DataDirectory
-        )
+        $taskAction = New-ScheduledTaskAction -Execute $launcher
         $trigger = New-ScheduledTaskTrigger -Daily -At '12:00'
         $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
         $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
@@ -139,13 +143,13 @@ switch ($Action) {
             Unregister-ScheduledTask -TaskName $taskName -Confirm:$false
         }
         if ($Action -eq 'Uninstall') {
-            $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\HubbleNebulaeWallpapers'
-            if (Test-Path -LiteralPath $entry) { Remove-Item -LiteralPath $entry }
             $runtime = Join-Path $DataDirectory 'App'
-            foreach ($name in 'HubbleNebulae.ps1','NebulosasHubble.ps1','WindowsSlideshow.cs','WallpaperCanvas.cs','WallpaperCanvas.ps1') {
+            foreach ($name in 'GallerySync.exe','GallerySync.cs','WindowsSlideshow.cs','WallpaperCanvas.cs','WallpaperCanvas.ps1','NebulosasHubble.ps1','HubbleNebulae.ps1') {
                 $file = Join-Path $runtime $name
                 if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
             }
+            $entry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\HubbleNebulaeWallpapers'
+            if (Test-Path -LiteralPath $entry) { Remove-Item -LiteralPath $entry }
         }
     }
 }

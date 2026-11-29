@@ -14,6 +14,8 @@ internal static class Setup
     private const string Product = "Hubble Nebulae Wallpapers";
     private const string RegistryPath =
         @"Software\Microsoft\Windows\CurrentVersion\Uninstall\HubbleNebulaeWallpapers";
+    private static readonly string[] PayloadFiles =
+        { "HubbleNebulae.ps1", "WindowsSlideshow.cs", "WallpaperCanvas.cs", "GallerySync.cs" };
 
     [STAThread]
     private static int Main(string[] args)
@@ -124,7 +126,7 @@ internal static class Setup
             using (var payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("WallpaperPayload"))
             using (var archive = new ZipArchive(payload, ZipArchiveMode.Read))
             {
-                foreach (string name in new[] { "HubbleNebulae.ps1", "WindowsSlideshow.cs", "WallpaperCanvas.cs" })
+                foreach (string name in PayloadFiles)
                 {
                     using (var source = archive.GetEntry(name).Open())
                     using (var destination = File.Create(Path.Combine(temp, name)))
@@ -168,7 +170,7 @@ internal static class Setup
         }
         finally
         {
-            foreach (string name in new[] { "HubbleNebulae.ps1", "WindowsSlideshow.cs", "WallpaperCanvas.cs" })
+            foreach (string name in PayloadFiles)
                 File.Delete(Path.Combine(temp, name));
             Directory.Delete(temp);
         }
